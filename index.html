@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020711">
+<title>KAYDEN</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #102d50, #020711 75%);
+  color: #e8faff;
+  font-family: -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px 18px;
+}
+
+h1 {
+  letter-spacing: 8px;
+  font-size: 30px;
+  color: #70eaff;
+  text-shadow: 0 0 18px #00bfff;
+  margin-bottom: 5px;
+}
+
+.clock {
+  color: #8cb8d0;
+  margin-bottom: 15px;
+}
+
+.core {
+  width: 145px;
+  height: 145px;
+  border: 2px solid #21d8ff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px #008cff, inset 0 0 25px #008cff;
+  animation: pulse 3s infinite;
+  margin: 15px;
+}
+
+.core span {
+  font-size: 65px;
+  color: #9af4ff;
+  text-shadow: 0 0 25px #00cfff;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 45px #00cfff, inset 0 0 35px #008cff;
+  }
+}
+
+.status {
+  color: #82c9df;
+  margin: 10px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.chat {
+  width: 100%;
+  max-width: 500px;
+  height: 260px;
+  overflow-y: auto;
+  border: 1px solid #167ba5;
+  border-radius: 16px;
+  background: rgba(2, 15, 30, .75);
+  padding: 14px;
+  margin-top: 15px;
+  box-shadow: 0 0 18px #003d66;
+}
+
+.message {
+  padding: 11px 13px;
+  border-radius: 13px;
+  margin: 8px 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  background: #07365a;
+  text-align: right;
+}
+
+.kayden {
+  background: #102d50;
+  border: 1px solid #167ba5;
+}
+
+.controls {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 14px;
+  border-radius: 25px;
+  border: 1px solid #36dfff;
+  background: #06182a;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  padding: 13px 17px;
+  border-radius: 25px;
+  border: 1px solid #36dfff;
+  background: #07365a;
+  color: white;
+  font-weight: bold;
+}
+
+.mic {
+  margin-top: 12px;
+  width: 100%;
+  max-width: 500px;
+  font-size: 15px;
+}
+
+.stop {
+  border-color: #ff657d;
+  background: #481629;
+  color: #ffdce2;
+  margin-top: 10px;
+  width: 180px;
+}
+
+.small {
+  color: #638da7;
+  font-size: 11px;
+  margin-top: 22px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<h1>KAYDEN</h1>
+<div class="clock" id="clock">--:--:--</div>
+
+<div class="core"><span>K</span></div>
+
+<div class="status" id="status">
+SYSTÈME EN ATTENTE
+</div>
+
+<div class="chat" id="chat">
+  <div class="message kayden">
+    Bonjour. Je suis Kayden. Mon interface est prête.
+  </div>
+</div>
+
+<div class="controls">
+  <input id="message" placeholder="Parle-moi ou écris ici..." />
+  <button onclick="sendMessage()">ENVOYER</button>
+</div>
+
+<button class="mic" onclick="startListening()">
+  🎙️ PARLER À KAYDEN
+</button>
+
+<button class="stop" onclick="stopSpeaking()">
+  STOP
+</button>
+
+<div class="small">
+INTELLIGENCE ARTIFICIELLE PERSONNELLE
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const statusText = document.getElementById("status");
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("fr-FR");
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById("message");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  addMessage(
+    "Mon interface est opérationnelle. La connexion à mon cerveau Gemini sera ajoutée dans une prochaine étape.",
+    "kayden"
+  );
+
+  statusText.textContent = "MESSAGE REÇU";
+}
+
+function startListening() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    statusText.textContent =
+      "DICTÉE NON DISPONIBLE DANS CE NAVIGATEUR";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "fr-FR";
+  recognition.interimResults = false;
+
+  statusText.textContent = "JE T'ÉCOUTE...";
+
+  recognition.onresult = function(event) {
+    const text = event.results[0][0].transcript;
+    document.getElementById("message").value = text;
+    statusText.textContent = "MESSAGE RECONNU";
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    statusText.textContent = "ERREUR MICRO";
+  };
+
+  recognition.onend = function() {
+    if (statusText.textContent === "JE T'ÉCOUTE...") {
+      statusText.textContent = "SYSTÈME EN ATTENTE";
+    }
+  };
+
+  recognition.start();
+}
+
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  statusText.textContent = "ARRÊT DEMANDÉ";
+}
+</script>
+
+</body>
+</html>
