@@ -234,6 +234,7 @@ async function sendMessage() {
     }
 
     addMessage(data.reply, "bot");
+    parlerKayden(data.reply);
     statusText.textContent = "MESSAGE REÇU";
 
   } catch (error) {
@@ -241,7 +242,21 @@ async function sendMessage() {
     statusText.textContent = "ERREUR DE CONNEXION";
   }
 }
+function parlerKayden(texte) {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "VOIX NON DISPONIBLE";
+    return;
+  }
 
+  window.speechSynthesis.cancel();
+
+  const voix = new SpeechSynthesisUtterance(texte);
+  voix.lang = "fr-FR";
+  voix.rate = 1;
+  voix.pitch = 1;
+
+  window.speechSynthesis.speak(voix);
+}
 function startListening() {
   const Recognition =
     window.SpeechRecognition ||
